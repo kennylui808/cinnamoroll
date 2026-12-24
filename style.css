@@ -116,3 +116,10 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
    sized for their body, rather than squeezed to fit the old standing box. */
 #pet.study{width:45%}
 #deskChair{width:22%}
+
+/* Tea visits use the same chair-free sprites: no floating furniture, no size jump. */
+#pet.tea-time:before,.visitor.seated:before{display:none!important}
+#pet.tea-time{width:45%}
+#pet.tea-time svg{transform:none;animation:tea-nod 3.3s ease-in-out infinite}
+.visitor.seated,.visitor.twins.seated{width:28%;transition:left .3s linear,top .3s linear,transform .3s ease}
+.visitor.seated img{height:100%;width:100%;position:static;transform:none;object-fit:contain;animation:tea-nod 3s ease-in-out infinite}

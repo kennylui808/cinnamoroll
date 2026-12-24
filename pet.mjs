@@ -27,11 +27,46 @@ export function startStudy(p,now=Date.now()){advance(p,now);if(p.studyUntil)retu
 export function finishStudy(p,now=Date.now()){advance(p,now);if(!p.studyUntil)return false;const earned=now>=p.studyUntil;p.studyUntil=0;if(earned){p.studyDone++;p.stars+=5;p.xp+=5}return true}
 export function moveFurniture(p,k,x,y){if(!DEFAULT_LAYOUT[k])return false;p.layout[k]={x:Math.max(13,Math.min(87,x)),y:k==='window'?Math.max(11,Math.min(31,y)):Math.max(43,Math.min(88,y))};return true}
 export const level=p=>1+Math.floor(p.xp/30);
+// Foot-level collision footprints include walking clearance; windows and rugs are not obstacles.
+const SOLID={table:[13,8],bed:[15,9],bath:[15,9],desk:[13,8],toy:[7.5,7],plant:[7.5,7]};
+const obstacles=p=>Object.entries(SOLID).filter(([k])=>p.layout[k]&&!p.hiddenFurniture?.includes(k)).map(([k,[w,h]])=>({k,x:p.layout[k].x,y:p.layout[k].y,w,h}));
+const at=(boxes,q)=>boxes.filter(f=>Math.abs(q.x-f.x)<f.w&&Math.abs(q.y-f.y)<f.h).map(f=>f.k);
+export function solidAt(p,q){return at(obstacles(p),q)}
+const same=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<.01;
+const within=q=>q.x>=20&&q.x<=80&&q.y>=45&&q.y<=90;
+function routeSegment(boxes,a,b,allowed=[]){
+ // Liang-Barsky intersection of each open furniture rectangle with the segment.
+ for(const f of boxes){if(allowed.includes(f.k))continue;let low=0,high=1,hit=true;
+  for(const [start,end,center,radius] of [[a.x,b.x,f.x,f.w],[a.y,b.y,f.y,f.h]]){
+   const d=end-start,lo=center-radius+.00001,hi=center+radius-.00001;
+   if(Math.abs(d)<1e-9){if(start<lo||start>hi){hit=false;break}}else{const t1=(lo-start)/d,t2=(hi-start)/d;low=Math.max(low,Math.min(t1,t2));high=Math.min(high,Math.max(t1,t2));if(low>high){hit=false;break}}
+  }if(hit)return false
+ }return true;
+}
 export function roomPath(p,from,to,ignore=''){
- const blocked=(x,y)=>Object.entries(p.layout).some(([k,f])=>k!==ignore&&!p.hiddenFurniture?.includes(k)&&['table','bed','bath','desk','toy','plant'].includes(k)&&Math.abs(x-f.x)<(k==='table'?13:k==='toy'?6:12)&&Math.abs(y-f.y)<(k==='table'?8:7));
- const snap=a=>({x:Math.max(15,Math.min(85,Math.round(a.x/5)*5)),y:Math.max(45,Math.min(90,Math.round(a.y/5)*5))}),s=snap(from),t=snap(to),key=a=>a.x+','+a.y,queue=[s],prev=new Map([[key(s),null]]);let best=s,dist=a=>Math.abs(a.x-t.x)+Math.abs(a.y-t.y);
- for(let i=0;i<queue.length;i++){let c=queue[i];if(dist(c)<dist(best))best=c;if(key(c)===key(t))break;for(const [dx,dy] of [[5,0],[-5,0],[0,5],[0,-5]]){let n={x:c.x+dx,y:c.y+dy},k=key(n);if(n.x<15||n.x>85||n.y<45||n.y>90||prev.has(k)||blocked(n.x,n.y))continue;queue.push(n);prev.set(k,c)}}
- let end=best,path=[];while(end&&key(end)!==key(s)){path.unshift(end);end=prev.get(key(end))}return path;
+ if(!within(to)||same(from,to))return [];
+ const boxes=obstacles(p),startSolids=at(boxes,from),endSolids=at(boxes,to);
+ if(endSolids.some(k=>k!==ignore))return [];
+ // Leaving a bed/bath or newly moved object permits only the initial escape;
+ // entering the selected activity furniture permits only the final approach.
+ if(!startSolids.length&&!endSolids.length&&routeSegment(boxes,from,to))return shortSteps(from,to);
+ const nodes=[];for(let x=20;x<=80;x+=2.5)for(let y=45;y<=90;y+=2.5){const q={x,y};if(!at(boxes,q).length)nodes.push(q)}
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),key=q=>q.x+','+q.y,graph=new Map(nodes.map(q=>[key(q),q]));
+ const starts=nodes.filter(q=>dist(q,from)<=25&&routeSegment(boxes,from,q,startSolids)).sort((a,b)=>dist(a,from)-dist(b,from));
+ const ends=nodes.filter(q=>dist(q,to)<=25&&routeSegment(boxes,q,to,endSolids)).sort((a,b)=>dist(a,to)-dist(b,to));
+ if(!starts.length||!ends.length)return [];
+ // Prefer the shortest connector, with up to one grid interval of alternatives.
+ const startNear=starts.filter(q=>dist(q,from)<=dist(starts[0],from)+5),endNear=ends.filter(q=>dist(q,to)<=dist(ends[0],to)+5);
+ const endKeys=new Set(endNear.map(key)),queue=[...startNear],prev=new Map(startNear.map(q=>[key(q),null]));
+ let found=null;
+ for(let i=0;i<queue.length;i++){const c=queue[i];if(endKeys.has(key(c))){found=c;break}
+  for(const [dx,dy] of [[2.5,0],[-2.5,0],[0,2.5],[0,-2.5]]){const n=graph.get((c.x+dx)+','+(c.y+dy));if(!n||prev.has(key(n))||!routeSegment(boxes,c,n))continue;prev.set(key(n),c);queue.push(n)}
+ }
+ if(!found)return [];
+ const points=[found];while(prev.get(key(points[0])))points.unshift(prev.get(key(points[0])));
+ const compact=[];for(const n of points){while(compact.length>=2){const a=compact.at(-2),b=compact.at(-1);if(Math.abs((b.x-a.x)*(n.y-b.y)-(b.y-a.y)*(n.x-b.x))>1e-6)break;compact.pop()}compact.push(n)}
+ const result=[];let q=from;for(const n of [...compact,to]){if(!same(q,n)){result.push(...shortSteps(q,n));q=n}}
+ return result;
 }
 
 // A visit uses the existing room table; reserve two or three nearby nonoverlapping positions.
@@ -47,6 +82,22 @@ export function visitSeats(p,count=1){
  const distance=(a,b)=>Math.abs(a.x-b.x)+1.25*Math.abs(a.y-b.y);
  let best=null;for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){const a=candidates[i],b=candidates[j];const distances=[distance(pet,a),distance(pet,b),distance(a,b)];const score=Math.min(...distances)*10+distances.reduce((x,y)=>x+y,0);if(!best||score>best.score)best={score,seats:[a,b]}}
  return {pet,guests:best.seats,table:{...t}};
+}
+// Visit only when there are free, reachable floor seats and a safe doorway.
+export function chooseVisitPlan(p,from,count=1){
+ const base=visitSeats(p,count),t=p.layout.table,lim=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+ const candidates=[base.pet,...base.guests];
+ for(const [dx,dy] of [[-22,0],[22,0],[-17,-13],[17,-13],[-17,13],[17,13],[0,-13],[0,13],[-23,8],[23,8]])candidates.push({x:lim(t.x+dx,20,80),y:lim(t.y+dy,45,90)});
+ const free=candidates.filter((q,i)=>within(q)&&!solidAt(p,q).length&&candidates.findIndex(z=>same(q,z))===i);
+ const reachable=(a,b)=>same(a,b)||roomPath(p,a,b).length>0;
+ const doors=[50,45,55,40,60,35,65,30,70,25,75,20,80].map(x=>({x,y:90})).filter(q=>!solidAt(p,q).length);
+ const spread=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.3)>=20;
+ for(const pet of free){if(!reachable(from,pet))continue;for(const door of doors){
+  const guests=free.filter(q=>!same(q,pet)&&spread(q,pet)&&reachable(door,q)&&reachable(q,door));
+  if(count===1&&guests.length)return {pet,guests:[guests[0]],door,table:{...t}};
+  for(let i=0;i<guests.length;i++)for(let j=i+1;j<guests.length;j++)if(spread(guests[i],guests[j]))return {pet,guests:[guests[i],guests[j]],door,table:{...t}};
+ }}
+ return null;
 }
 export const studyRemaining=(p,now=Date.now())=>Math.max(0,Math.ceil((p.studyUntil-now)/1000));
 export const studyPose=(p,now=Date.now())=>['study-read','study-think','study-doze'][Math.floor(Math.max(0,now-(p.studyUntil-60000))/11000)%3];
@@ -125,6 +176,11 @@ export function petSpriteFrame(pose=''){
  if(pose.startsWith('study-'))return{x:28,y:-27,width:184,height:184};
  if(pose==='feed-chair')return{x:25,y:-33,width:190,height:190};
  return standingSpriteFrame(pose||'nude');
+}
+export function necklaceFrame(id='necklace'){
+ // All standing bodies share normalized eye/neck coordinates. Open strand hugs neck,
+ // pendant hangs on upper chest, not the paws.
+ return id==='necklace'?{x:91,y:83,width:58,height:31}:{x:90,y:83,width:60,height:32};
 }
 export const profileStorageKey=(testMode=false)=>testMode?'cinnamoroll-room-qa-v1':'cinnamoroll-room-v1';
 export function newTestPet(now=Date.now()){
