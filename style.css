@@ -123,3 +123,24 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
 #pet.tea-time svg{transform:none;animation:tea-nod 3.3s ease-in-out infinite}
 .visitor.seated,.visitor.twins.seated{width:28%;transition:left .3s linear,top .3s linear,transform .3s ease}
 .visitor.seated img{height:100%;width:100%;position:static;transform:none;object-fit:contain;animation:tea-nod 3s ease-in-out infinite}
+
+/* Retain the private update's fixed room-relative scale and smaller furniture.
+   Motion now uses elapsed frame time instead of changing CSS scale. */
+#pet,#pet.study,#pet.eating,#pet.tea-time{width:40%;transform:translate(-50%,-100%);transition:none}
+#pet.sleep svg,#pet.tea-time svg{transform:none}
+@keyframes breath{50%{translate:0 -1px}}
+@keyframes tea-nod{35%{rotate:1.5deg}65%{rotate:-1.5deg}}
+@keyframes eat-nod{50%{rotate:-2deg}}
+.visitor,.visitor.twins,.visitor.seated{width:28%;transition:none}
+#room{--item-size:.91}
+.obj>.object-art{transform:scale(var(--item-size));transform-origin:50% 100%}
+.obj:is([data-key=rug],[data-key=window])>.object-art{transform-origin:center}
+#deskChair{width:calc(22% * var(--item-size))}
+.visit-snacks{top:14%;left:21%;right:21%;height:24%}
+.floatfood{top:20%;width:34%;height:32%}
+@media(prefers-reduced-motion:no-preference){
+ .visitor{animation:guest-enter .22s ease-out}
+ .visitor.leaving{animation:guest-leave .22s ease-in forwards}
+ @keyframes guest-enter{from{opacity:0}to{opacity:1}}
+ @keyframes guest-leave{from{opacity:1}to{opacity:0}}
+}
