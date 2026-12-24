@@ -1,0 +1,118 @@
+*{box-sizing:border-box}html{background:#d7efff}body{margin:0;font:700 16px/1.35 system-ui,-apple-system,"PingFang HK","Noto Sans TC",sans-serif;color:#485b87;overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #e291c2;outline-offset:2px}button:active{transform:scale(.97)}#app{max-width:520px;margin:auto;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 9px max(5px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 10% 9%,#fff 0 7%,transparent 8%),radial-gradient(ellipse at 88% 17%,#fff9 0 7%,transparent 8%),linear-gradient(#a7d8fb,#e1f4ff);overflow:hidden;box-shadow:0 0 30px #7aafd329}header{display:flex;align-items:center;gap:7px;height:65px;flex:none}.treasure{flex:none;width:65px;background:#fff6ea;border:2px solid #aab0dd;border-radius:22px;box-shadow:0 4px 0 #8ca9d6;display:flex;flex-direction:column;align-items:center;padding:3px 4px;line-height:1.05}.treasure span{font-size:27px}.treasure small{font-size:10px;white-space:nowrap}.brand{flex:1;font-size:clamp(18px,5vw,30px);letter-spacing:-1px;font-weight:1000;color:#5b95d2;text-align:center;background:#fff;box-shadow:0 4px 0 #adbbdf;border:2px solid #b6c2e7;border-radius:40% 45% 41% 39%;padding:12px 3px;white-space:nowrap}.brand span{font-size:15px;color:#bae0fb;margin-left:2px}.starbox{flex:none;border:2px solid #abaad0;background:#fff8ef;border-radius:18px;padding:8px 9px;font-size:18px;white-space:nowrap;box-shadow:0 3px 0 #afc0e3}.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px 0 8px;flex:none}.meter{background:#fff9f2;border:2px solid #b6badb;border-radius:18px;padding:4px;display:flex;align-items:center;gap:3px;box-shadow:0 2px 0 #bdcee6}.meter span{font-size:17px}.meter div{height:10px;min-width:0;flex:1;border-radius:10px;background:#dddaee;overflow:hidden;box-shadow:inset 0 1px 2px #9a8dae66}.meter i{display:block;height:100%;border-radius:10px;background:linear-gradient(#ffb6d4,#ec7eab);transition:width .5s}.meter:nth-child(2) i{background:linear-gradient(#ffe8a6,#f7c555)}.meter:nth-child(3) i{background:linear-gradient(#a9e9ff,#75bce9)}.meter:nth-child(4) i{background:linear-gradient(#dbc3ff,#a486de)}
+#room{position:relative;isolation:isolate;flex:1;min-height:300px;overflow:hidden;border-radius:26px;border:3px solid #fff;box-shadow:0 3px 0 #b3c8e7,0 0 0 1px #a6b8d8;background:linear-gradient(#c1e4ff 0 42%,#d5e7ff 43% 100%);--accent:#a4d3fb;--wall:#c1e4ff}.floor{position:absolute;inset:42% 0 0;background:repeating-linear-gradient(125deg,#ffffff27 0 34px,#c1d9f92a 34px 70px),linear-gradient(#c8e0fc,#b3d5f2);border-top:5px solid #e9edfa;z-index:0}.floor:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 10% 22%,#fff9 0 5%,transparent 6%),radial-gradient(ellipse at 65% 70%,#fff6 0 7%,transparent 8%),radial-gradient(ellipse at 90% 38%,#fff7 0 7%,transparent 8%);pointer-events:none}
+.obj{position:absolute;transform:translate(-50%,-100%);width:30%;height:auto;aspect-ratio:1.3;display:grid;place-items:center;background:none;padding:0;filter:drop-shadow(0 5px 1px #7799c126);touch-action:none;z-index:10;--furniture-color:#a9d8fa}.obj svg{width:100%;height:100%;overflow:visible}.obj[data-key=window]{width:56%;aspect-ratio:1.25;transform:translate(-50%,-18%);z-index:1!important;filter:none}.obj[data-key=rug]{width:43%;aspect-ratio:2.5;z-index:2!important;filter:none;transform:translate(-50%,-50%)}.obj[data-key=toy],.obj[data-key=plant]{width:16%;aspect-ratio:.8}.obj[data-key=desk]{width:29%}.obj[data-key=table]{width:27%}.obj[data-key=bath]{width:32%}.obj[data-key=bed]{width:32%}.edit .obj{outline:2px dashed #759dc5;border-radius:10px;cursor:grab}.edit .obj:active{cursor:grabbing;outline-color:#eaa0ba}.edit #pet{pointer-events:none;opacity:.63}
+#pet{position:absolute;width:39%;aspect-ratio:240/174;transform:translate(-50%,-100%);transition:left .19s linear,top .19s linear;cursor:pointer;touch-action:manipulation;z-index:50;filter:drop-shadow(0 2px 1px #a3a4c822)}#pet svg{width:100%;height:100%;position:relative;overflow:visible;animation:breath 3s ease-in-out infinite;transform-origin:50% 95%}#pet.walk svg{animation:hops .4s ease-in-out infinite}#pet.happy svg{animation:happy .4s ease 3}#pet.sleep svg{transform:rotate(-12deg) scale(.83);animation:breath 4s infinite}#pet.sleep .eyes ellipse{ry:1.5px}#pet.study svg{transform:scale(.78);animation:breath 4s infinite}#pet .eyes{animation:blink 6s infinite;transform-origin:center;transform-box:fill-box}#pet .ear{transform-origin:center;transform-box:fill-box;animation:earwiggle 5s ease-in-out infinite}.shadow{position:absolute;bottom:1%;left:24%;width:52%;height:12%;border-radius:50%;background:#86a8cf46}#mood{position:absolute;top:0;right:3%;font-size:18px;animation:float 2s infinite}.heartsFx{position:absolute;font-size:30px;pointer-events:none;z-index:100;animation:floatAway 1.6s ease-out forwards}.bathBubbles{position:absolute;z-index:100;font-size:28px;animation:floatAway 3s infinite}.visitor{position:absolute;width:23%;aspect-ratio:1;transform:translate(-50%,-100%);z-index:55;filter:drop-shadow(0 3px 0 #abc4dd);animation:happy .6s ease 2}.visitor svg{width:100%;height:100%}.visitor small{display:block;position:absolute;bottom:-8px;width:100%;font-size:10px;text-align:center;background:#fff9;border-radius:12px;white-space:nowrap}
+@keyframes breath{50%{scale:1 1.025}}@keyframes hops{50%{translate:0 -5px;rotate:2deg}}@keyframes happy{50%{translate:0 -13px;rotate:-6deg}}@keyframes earwiggle{48%{rotate:0deg}53%{rotate:-5deg}58%{rotate:4deg}63%{rotate:0deg}}@keyframes blink{0%,43%,47%,100%{scale:1 1}45%{scale:1 .08}}@keyframes float{50%{translate:0 -7px}}@keyframes floatAway{to{translate:0 -55px;opacity:0}}
+#roomControls{position:absolute;top:7px;left:7px;right:7px;z-index:120;display:flex;justify-content:space-between;align-items:center;gap:4px;pointer-events:none}#decorate{font-size:13px;background:#fff7f0;border:2px solid #b2b0d1;border-radius:18px;padding:5px 9px;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 0 #b7cae4}#status{font-size:12px;background:#fffdf3e8;padding:6px 9px;border-radius:15px;text-align:right;max-width:70%;box-shadow:0 2px 0 #b6c8e2}
+#toast{position:absolute;bottom:5%;left:50%;transform:translate(-50%,10px);background:#fff8ee;border:2px solid #d7a7bf;border-radius:18px;padding:7px 12px;max-width:90%;white-space:nowrap;font-size:13px;z-index:130;opacity:0;transition:.2s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}footer{flex:none;display:flex;align-items:center;gap:3px;padding:12px 0 3px}.navarrow{color:#ce76a5;background:none;font-weight:1000;font-size:33px;line-height:1;padding:0 2px;text-shadow:0 1px #fff;flex:none}#actions{min-width:0;flex:1;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px 1px 5px}#actions::-webkit-scrollbar{display:none}#actions button{flex:0 0 calc((100% - 21px)/4);min-width:62px;height:66px;border:2px solid #b5accb;box-shadow:0 4px 0 #a9b9d8,inset 0 0 0 3px #fff;background:#fff9f0;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;white-space:nowrap;scroll-snap-align:start}#actions span{font-size:27px;line-height:1.1;margin-bottom:3px}.save{text-align:center;font-size:10px;opacity:.65;flex:none}
+dialog{border:3px solid #aeb9df;border-radius:26px;padding:14px;max-width:min(92vw,490px);width:100%;max-height:85dvh;overflow:auto;background:linear-gradient(#e7f6ff,#fff8f6);color:#485b87;box-shadow:0 12px 50px #56759b55}dialog::backdrop{background:#6184a96f;backdrop-filter:blur(2px)}.dialoghead{display:flex;align-items:center;justify-content:space-between}.dialoghead h2{margin:0;font-size:22px;color:#558ad0}.dialoghead button{background:#fff;border:2px solid #bacbe4;border-radius:50%;width:35px;height:35px}.tabs{display:flex;gap:5px;overflow:auto;padding:10px 0}.tabs button{padding:8px 12px;border:2px solid #c4c8df;border-radius:20px;background:#fff8f1;white-space:nowrap;font-size:13px}.tabs button.active{background:#fbd0df;border-color:#d99bbd}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{background:#fff8f0;border:2px solid #c4bdda;border-radius:20px;padding:10px;text-align:center;box-shadow:0 3px 0 #c9d9eb;display:flex;flex-direction:column;align-items:center;gap:5px}.card .ico{font-size:38px;line-height:1.3}.card strong{font-size:14px}.card button,.primary{background:#f9d3e2;border:2px solid #dca7c1;border-radius:14px;padding:6px 9px;font-weight:800}.card small{font-size:11px;font-weight:600}.swatches{display:flex;gap:5px}.swatches button{width:22px;height:22px;border:2px solid #fff;padding:0;border-radius:50%;box-shadow:0 0 0 1px #aab3d2}.swatches button.sel{box-shadow:0 0 0 2px #7187c4}.empty{text-align:center;color:#859abd;padding:24px 5px}.gamefield{position:relative;min-height:270px;background:linear-gradient(#a8d9fb,#edf8ff);border-radius:20px;border:2px solid #b5c7e9;margin:12px 0;overflow:hidden}.target{position:absolute;width:52px;height:52px;font-size:32px;border-radius:50%;background:#f9fbffd9;box-shadow:0 2px 5px #80b3d8;display:grid;place-items:center}.target.bubble{background:radial-gradient(circle at 32% 20%,#fff,#bceaff80 42%,#9ed8ff 95%);border:2px solid #8dc8e6}.gamescore{text-align:center}.help{font-size:12px;color:#6a7c9d}.studying #pet{pointer-events:none}.sick #cinn{opacity:.85}.book{position:absolute;left:35%;bottom:15%;font-size:26px}.floatfood{position:absolute;font-size:24px;left:50%;top:5%;transform:translate(-50%,-50%);z-index:2}
+@media(max-height:620px){header{height:52px}.brand{padding:7px 2px}.treasure{width:58px}.meters{padding:5px 0}#actions button{height:56px}#actions span{font-size:21px}footer{padding-top:7px}#room{min-height:235px}}@media(prefers-reduced-motion:reduce){#pet svg,#pet .ear,#pet .eyes{animation:none}#pet{transition:none}}
+/* Illustrated release artwork, matching the approved concept. */
+#app{background:linear-gradient(#b5def9,#e7f5ff);padding-inline:7px}
+header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') center/contain no-repeat;border:none;box-shadow:none;padding:0;height:69px;border-radius:24px}.brand span{display:none}.treasure{width:69px;height:71px;border:none;background:transparent;box-shadow:none;padding:0;font-size:11px}.treasure span{font-size:0;background:url('./art/chest.jpg') center/contain no-repeat;width:63px;height:48px;border-radius:16px}.treasure small{background:#fff8f1;border:2px solid #b5a9d3;border-radius:14px;padding:2px 8px;font-size:11px;font-weight:900}.starbox{background:#fff5e8;border:2px solid #b2a7c9;color:#52628f;box-shadow:0 3px 0 #9cbae1;padding:9px}
+#room{background:url('./art/room.jpg') center/100% 100% no-repeat!important;border:2px solid #e8f4ff;box-shadow:0 2px 0 #bed3ee}.floor{display:none}#room[data-theme=pink]{background-image:linear-gradient(#f5a8cd30,#f2d1ed40),url('./art/room.jpg')!important}#room[data-theme=night]{background-image:linear-gradient(#9a82e145,#d6c7ff30),url('./art/room.jpg')!important}
+.obj{filter:drop-shadow(0 5px 3px #6d8ca63b);aspect-ratio:1.04}.obj img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;pointer-events:none}.obj[data-key=window]{width:55%;aspect-ratio:1.1;transform:translate(-50%,-19%)}.obj[data-key=table]{width:27%;aspect-ratio:1.3}.obj[data-key=bath],.obj[data-key=bed]{width:32%;aspect-ratio:1.1}.obj[data-key=desk]{width:29%;aspect-ratio:1.05}.obj[data-key=rug]{width:40%;aspect-ratio:1.7}.obj[data-key=plant],.obj[data-key=toy]{width:15%;aspect-ratio:.76}.obj.purchased-pink img{filter:hue-rotate(95deg) saturate(.73)}#pet{width:40%;transform:translate(-50%,-100%) scale(var(--depth,1));transform-origin:50% 100%;transition:left .19s linear,top .19s linear,transform .2s;filter:drop-shadow(0 3px 1px #758eae22)}#pet .shadow{bottom:8%}.visitor img{width:100%;height:100%;object-fit:contain;object-position:bottom}.visitor small{display:none}#status:empty,#toast:empty{display:none}
+#actions button{height:83px;border:2px solid #b9a8cd;border-radius:22px;background:#fff7ee;box-shadow:0 4px 0 #adbedb,inset 0 0 0 3px #fff;gap:3px}#actions span{width:100%;height:43px;font-size:30px;line-height:43px;margin:0}#actions [data-action=feed] span,#actions [data-action=wash] span,#actions [data-action=sleep] span,#actions [data-action=study] span{font-size:0;background-position:center;background-size:contain;background-repeat:no-repeat}#actions [data-action=feed] span{background-image:url('./art/btn-feed.jpg')}#actions [data-action=wash] span{background-image:url('./art/btn-wash.jpg')}#actions [data-action=sleep] span{background-image:url('./art/btn-sleep.jpg')}#actions [data-action=study] span{background-image:url('./art/btn-study.jpg')}
+.card{padding:10px 6px;background:linear-gradient(#e4f3ff,#fff6ef);border:2px solid #c4b0d1;border-radius:23px;box-shadow:0 4px 0 #bacfe8}.card .ico{width:100%;height:100px;display:grid;place-items:center;font-size:52px}.card .ico img{height:100%;width:100%;object-fit:contain;max-height:98px;max-width:138px;filter:drop-shadow(0 3px 2px #b4b2d1)}.card button{width:90%;background:#fff7e8;border:2px solid #d4b2c5;border-radius:18px;padding:8px;color:#5f7096}.card strong{font-size:15px;color:#59668b}.tabs button.active{background:#f8c6de;border-color:#d69ab8}.dialoghead h2{color:#5d95c7}#decorate{background:#fff6f0}
+@media(max-height:620px){header{height:56px}.treasure{height:56px}.treasure span{height:36px}.brand{height:53px}#actions button{height:64px}#actions span{height:30px}}
+
+#pet{width:45%}.treasure span{background-image:url('./art/chest-new.png');height:51px}
+#actions [data-action=games] span,#actions [data-action=shop] span,#actions [data-action=gift] span{font-size:0;background-position:center;background-size:contain;background-repeat:no-repeat}
+#actions [data-action=games] span{background-image:url('./art/games.png')}#actions [data-action=shop] span{background-image:url('./art/shop.png')}#actions [data-action=gift] span{background-image:url('./art/gift.png')}
+.floatfood{width:37%;height:35%;top:12%}.floatfood img{width:100%;height:100%;object-fit:contain}.target img{height:90%;width:90%;object-fit:contain}.target{background:#fff9f2}
+.card .ico{height:104px}.card .ico img{max-height:104px;max-width:148px}.card{gap:6px}.starbox{position:relative}.starbox::before{content:"";display:inline-block;width:25px;height:25px;background:url('./art/star.png') center/contain no-repeat;vertical-align:middle;margin-right:2px}.starbox{font-size:0}.starbox b{font-size:18px}.brand{background-size:contain}
+
+.brand{background-image:url('./art/title.png')}.visitor{width:23%;z-index:96}.visit-tea{position:absolute;left:50%;top:87%;transform:translate(-50%,-50%);display:flex;gap:4px;z-index:95;background:#fff0efc9;border-radius:50%;padding:5px;box-shadow:0 3px 0 #baa8c644}.visit-tea img{width:35px;height:35px;object-fit:contain}.pet.study .book{display:none}.pet.sleep svg{animation:breath 4s infinite;transform:scale(.95)}
+
+/* v0.4: genuinely different rooms, scale-consistent furniture, reliable touch editing */
+#room[data-theme=pink]{background-image:url('./art/room-pink.jpg')!important}
+#room[data-theme=night]{background-image:url('./art/room-night.jpg')!important}
+.obj[data-key=window]{width:30%;aspect-ratio:1.15;transform:translate(-50%,-50%);z-index:1!important}
+#room.edit, #room.edit .obj{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#room.edit .obj{outline:2px dashed #638ab8;outline-offset:2px}
+#room.edit .obj:active, #room.edit .obj.dragging{transform:translate(-50%,-100%);filter:drop-shadow(0 7px 5px #5673ad55);outline:3px solid #e78ab4;z-index:115!important;cursor:grabbing}
+#room.edit .obj[data-key=window]:active,#room.edit .obj[data-key=window].dragging,#room.edit .obj[data-key=rug]:active,#room.edit .obj[data-key=rug].dragging{transform:translate(-50%,-50%)}
+#room.edit #pet,#room.edit .visitor{pointer-events:none}
+#pet.study{width:28%}
+#pet.study svg{animation:study-breathe 5s ease-in-out infinite;transform:scale(1)}
+#pet.study .shadow{left:28%;width:44%;bottom:8%}
+#pet.study #mood{display:none}
+@keyframes study-breathe{50%{scale:1 1.015}}
+#status{max-width:76%;font-size:12px}
+#actions [data-action=study] b{font-size:12px;white-space:nowrap}
+#pet.tea-time{width:28%}
+#pet.tea-time svg{animation:tea-nod 3.3s ease-in-out infinite}
+.visitor{width:19%;transition:left .21s linear,top .21s linear,transform .21s ease;animation:none;filter:drop-shadow(0 2px 2px #8495b755)}
+.visitor.walking img{animation:guest-walk .42s ease-in-out infinite}
+.visitor.seated img{transform-origin:50% 92%;animation:tea-nod 3s ease-in-out infinite;object-position:bottom}
+.visitor.seated:nth-child(2) img{animation-delay:-1.4s}
+.visit-snacks{position:absolute;left:18%;right:18%;top:12%;height:26%;display:flex;justify-content:center;align-items:center;gap:2px;pointer-events:none}
+.visit-snacks img{width:33%;height:100%;object-fit:contain}
+@keyframes guest-walk{50%{translate:0 -5px;rotate:2deg}}
+@keyframes tea-nod{0%,100%{scale:1 .96;rotate:0deg}35%{scale:1 .92;rotate:2deg}65%{scale:1 .97;rotate:-2deg}}
+@media(prefers-reduced-motion:reduce){.visitor img,#pet.tea-time svg,#pet.study svg{animation:none}.visitor{transition:none}}
+#pet.idle-wiggle svg{animation:idle-wiggle .8s ease-in-out}
+@keyframes idle-wiggle{25%{rotate:2deg;translate:0 -3px}65%{rotate:-2deg;translate:0 -2px}}
+#pet.study{width:36%}#pet.study svg{transform:translateY(2%)}
+/* Chairs belong to the actual tea-table seating, not a second table. */
+.visitor.seated:before,#pet.tea-time:before{content:"";position:absolute;width:65%;height:62%;bottom:-3%;left:17.5%;background:url('./art/chair.png') center bottom/contain no-repeat;pointer-events:none;z-index:-1}
+.visitor.seated img{height:87%;transform:translateY(-8%);position:absolute;bottom:4%;left:0}
+#pet.tea-time svg{transform:translateY(-7%) scale(.9)}
+#room.edit .obj.selected{outline:3px solid #e78ab4!important}
+
+/* v0.5: school is an occupied chair sprite, with a separate chair-free desk.
+   The legs share the desk floor plane; the heart-shaped chair back and seat
+   remain visible rather than layering the puppy over an empty chair. */
+#pet.study{width:40%}
+#pet.study svg{transform:translateY(5%);animation:none}
+#pet.study.study-left svg{transform:translateY(5%) scaleX(-1)}
+#pet.study .shadow{left:30%;width:40%;bottom:6%}
+
+/* A guest is one naturally proportioned mascot. Never shrink the player's pet
+   to make room. The seat moves smoothly but retains the normal 45% width. */
+#pet.tea-time{width:45%}
+#pet.tea-time svg{transform:translateY(-5%) scale(.98)}
+#pet.tea-time:before{width:45%;left:27.5%;height:64%;bottom:-1%}
+.visitor{width:28%}
+.visitor.seated:before{width:57%;left:21.5%}
+.visitor.twins{width:24%}
+/* Equal visual height for ordinary friends and Kiki/Lala. Cinnamoroll's
+   wide ears naturally make his silhouette wider, not taller. */
+.visitor.twins{width:28%}
+
+/* Feeding and bathing are furniture-anchored activities. */
+#pet.eating{width:42%;transition:left .19s linear,top .19s linear}
+#pet.eating svg{transform:translateY(5%);animation:eat-nod 1.2s ease-in-out infinite}
+#pet.eating.eating-right svg{transform:translateY(5%) scaleX(-1)}
+@keyframes eat-nod{0%,100%{scale:1 1}50%{scale:1 .97;rotate:-2deg}}
+#pet.bathing{visibility:hidden;pointer-events:none}
+.obj[data-key=bath]:has(img[src$="bath-occupied.png"]){filter:drop-shadow(0 5px 3px #6d8ca63b)}
+/* A tiny floating bubble effect over the occupied bath, not the whole room. */
+.bathBubbles{font-size:20px;pointer-events:none;animation:floatAway 2s infinite}
+#stash,#restoreDecor{pointer-events:auto;background:#fff7f0;border:2px solid #d3adcb;border-radius:13px;font-size:12px;padding:5px 8px;white-space:nowrap;box-shadow:0 2px 0 #b1c5e2}
+#stash[hidden],#restoreDecor[hidden]{display:none!important}
+#room.edit:has(#stash:not([hidden])) #status{font-size:10px;padding:5px;max-width:44%}
+/* Short, relaxed strolls with no abrupt stride or position jumps. */
+#pet{transition:left .3s linear,top .3s linear,transform .3s ease}
+#pet.walk svg{animation-duration:.65s}
+.visitor{transition:left .3s linear,top .3s linear,transform .3s ease}
+.visitor.walking img{animation-duration:.66s}
+#room.edit .obj[data-key=plant],#room.edit .obj[data-key=toy]{z-index:108!important}
+#room.feed-face-left .floatfood{left:73%}
+#room.feed-face-right .floatfood{left:27%}
+#pet.eating{width:45%}
+/* Actual seated art: chairs are built into each illustrated guest's seated
+   pose; the wider total bounding box compensates for the chair's legs. */
+.visitor.seated{width:34%;transition:left .3s linear,top .3s linear,width .25s ease}
+.visitor.seated:before{display:none}
+.visitor.seated img{height:100%;width:100%;transform:none;bottom:0;left:0;object-fit:contain;object-position:bottom}
+
+/* One immutable desk with a separately anchored empty chair. */
+#deskChair{position:absolute;width:18%;height:auto;aspect-ratio:226/294;object-fit:contain;pointer-events:none;transform-origin:50% 100%;transform:translate(-50%,-100%) scale(var(--seat-depth,.8));filter:drop-shadow(0 3px 2px #6d8ca635)}
+#deskChair.faces-left{transform:translate(-50%,-100%) scale(calc(-1 * var(--seat-depth,.8)),var(--seat-depth,.8))}
+#deskChair[hidden]{display:none!important}
+
+/* Keep the head's scale stable in all states; chair-inclusive sprites are
+   sized for their body, rather than squeezed to fit the old standing box. */
+#pet.study{width:45%}
+#deskChair{width:22%}
