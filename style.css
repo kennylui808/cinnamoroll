@@ -55,9 +55,7 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
 @keyframes idle-wiggle{25%{rotate:2deg;translate:0 -3px}65%{rotate:-2deg;translate:0 -2px}}
 #pet.study{width:36%}#pet.study svg{transform:translateY(2%)}
 /* Chairs belong to the actual tea-table seating, not a second table. */
-.visitor.seated:before,#pet.tea-time:before{content:"";position:absolute;width:65%;height:62%;bottom:-3%;left:17.5%;background:url('./art/chair.png') center bottom/contain no-repeat;pointer-events:none;z-index:-1}
 .visitor.seated img{height:87%;transform:translateY(-8%);position:absolute;bottom:4%;left:0}
-#pet.tea-time svg{transform:translateY(-7%) scale(.9)}
 #room.edit .obj.selected{outline:3px solid #e78ab4!important}
 
 /* v0.5: school is an occupied chair sprite, with a separate chair-free desk.
@@ -71,8 +69,6 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
 /* A guest is one naturally proportioned mascot. Never shrink the player's pet
    to make room. The seat moves smoothly but retains the normal 45% width. */
 #pet.tea-time{width:45%}
-#pet.tea-time svg{transform:translateY(-5%) scale(.98)}
-#pet.tea-time:before{width:45%;left:27.5%;height:64%;bottom:-1%}
 .visitor{width:28%}
 .visitor.seated:before{width:57%;left:21.5%}
 .visitor.twins{width:24%}
@@ -82,8 +78,6 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
 
 /* Feeding and bathing are furniture-anchored activities. */
 #pet.eating{width:42%;transition:left .19s linear,top .19s linear}
-#pet.eating svg{transform:translateY(5%);animation:eat-nod 1.2s ease-in-out infinite}
-#pet.eating.eating-right svg{transform:translateY(5%) scaleX(-1)}
 @keyframes eat-nod{0%,100%{scale:1 1}50%{scale:1 .97;rotate:-2deg}}
 #pet.bathing{visibility:hidden;pointer-events:none}
 .obj[data-key=bath]:has(img[src$="bath-occupied.png"]){filter:drop-shadow(0 5px 3px #6d8ca63b)}
@@ -98,49 +92,69 @@ header{height:76px;gap:6px}.brand{font-size:0;background:url('./art/title.jpg') 
 .visitor{transition:left .3s linear,top .3s linear,transform .3s ease}
 .visitor.walking img{animation-duration:.66s}
 #room.edit .obj[data-key=plant],#room.edit .obj[data-key=toy]{z-index:108!important}
-#room.feed-face-left .floatfood{left:73%}
-#room.feed-face-right .floatfood{left:27%}
+#room.feed-face-left .floatfood{left:43%}
+#room.feed-face-right .floatfood{left:57%}
 #pet.eating{width:45%}
-/* Actual seated art: chairs are built into each illustrated guest's seated
-   pose; the wider total bounding box compensates for the chair's legs. */
-.visitor.seated{width:34%;transition:left .3s linear,top .3s linear,width .25s ease}
-.visitor.seated:before{display:none}
-.visitor.seated img{height:100%;width:100%;transform:none;bottom:0;left:0;object-fit:contain;object-position:bottom}
 
 /* One immutable desk with a separately anchored empty chair. */
-#deskChair{position:absolute;width:18%;height:auto;aspect-ratio:226/294;object-fit:contain;pointer-events:none;transform-origin:50% 100%;transform:translate(-50%,-100%) scale(var(--seat-depth,.8));filter:drop-shadow(0 3px 2px #6d8ca635)}
-#deskChair.faces-left{transform:translate(-50%,-100%) scale(calc(-1 * var(--seat-depth,.8)),var(--seat-depth,.8))}
-#deskChair[hidden]{display:none!important}
 
 /* Keep the head's scale stable in all states; chair-inclusive sprites are
    sized for their body, rather than squeezed to fit the old standing box. */
 #pet.study{width:45%}
-#deskChair{width:22%}
 
-/* Tea visits use the same chair-free sprites: no floating furniture, no size jump. */
-#pet.tea-time:before,.visitor.seated:before{display:none!important}
-#pet.tea-time{width:45%}
-#pet.tea-time svg{transform:none;animation:tea-nod 3.3s ease-in-out infinite}
-.visitor.seated,.visitor.twins.seated{width:28%;transition:left .3s linear,top .3s linear,transform .3s ease}
-.visitor.seated img{height:100%;width:100%;position:static;transform:none;object-fit:contain;animation:tea-nod 3s ease-in-out infinite}
-
-/* Retain the private update's fixed room-relative scale and smaller furniture.
-   Motion now uses elapsed frame time instead of changing CSS scale. */
+/* Constant room-relative scale. Motion uses elapsed time and never stretches the art. */
 #pet,#pet.study,#pet.eating,#pet.tea-time{width:40%;transform:translate(-50%,-100%);transition:none}
-#pet.sleep svg,#pet.tea-time svg{transform:none}
+#pet.sleep svg{transform:none}
 @keyframes breath{50%{translate:0 -1px}}
 @keyframes tea-nod{35%{rotate:1.5deg}65%{rotate:-1.5deg}}
 @keyframes eat-nod{50%{rotate:-2deg}}
-.visitor,.visitor.twins,.visitor.seated{width:28%;transition:none}
+/* Same anchor for both poses. Compensate for the chair and transparent margins. */
+.visitor,.visitor.twins,.visitor.seated{width:32%;transition:none;--stand:75%}
+.visitor[data-type=pudding]{--stand:68%}
+.visitor[data-type=frog]{--stand:76%}
+.visitor[data-type=dog]{--stand:73%}
+.visitor[data-type=kuromi]{--stand:75%}
+.visitor img.standing,.visitor img.sitting{position:absolute;inset:auto 0 0;width:100%;object-position:center bottom;transform-origin:center bottom}
+.visitor img.standing{height:var(--stand)}
+.visitor.seated img.standing{opacity:0}
+@media(prefers-reduced-motion:reduce){#pet svg,.visitor img{animation:none!important}}
+
+/* Shrink art around its floor contact without moving the touch targets. */
 #room{--item-size:.91}
 .obj>.object-art{transform:scale(var(--item-size));transform-origin:50% 100%}
 .obj:is([data-key=rug],[data-key=window])>.object-art{transform-origin:center}
-#deskChair{width:calc(22% * var(--item-size))}
 .visit-snacks{top:14%;left:21%;right:21%;height:24%}
 .floatfood{top:20%;width:34%;height:32%}
+.visitor[data-type=bunny]{--stand:82%}
+.visitor[data-type=kiki]{--stand:83%}
+.visitor[data-type=penguin]{--stand:72%}
 @media(prefers-reduced-motion:no-preference){
+ .visitor img{transition:opacity 105ms ease-out}
  .visitor{animation:guest-enter .22s ease-out}
  .visitor.leaving{animation:guest-leave .22s ease-in forwards}
  @keyframes guest-enter{from{opacity:0}to{opacity:1}}
  @keyframes guest-leave{from{opacity:1}to{opacity:0}}
 }
+/* Floor visits use a feet-aligned pose, with a shared contact shadow. */
+#pet .floor-pose,.visitor .floor-pose{position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;transform-origin:50% 85%}
+#pet .floor-pose{width:100%;height:auto;left:0;bottom:-39%;animation:none}
+#pet:is(.tea-time,.eating) #cinn{opacity:0}
+#pet:is(.tea-time,.eating) .floor-pose,.visitor.seated .floor-pose{opacity:1}
+.visitor .floor-pose{width:100%;height:100%;left:0;bottom:-14%}
+.visitor:after{content:"";position:absolute;left:24%;width:52%;height:8%;bottom:-3%;background:#7776a32b;border-radius:50%;z-index:-1}
+@media(prefers-reduced-motion:no-preference){
+ #pet:is(.tea-time,.eating) .floor-pose,.visitor.seated .floor-pose{animation:tea-nod 4s ease-in-out infinite}
+}
+.card .ico img{max-height:88px;max-width:126px}
+.card .ico{height:93px}
+#pet.tea-time.look-right .floor-pose{transform:scaleX(-1)}
+#pet.eating.eating-right .floor-pose{transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){
+ #pet.eating .floor-pose{animation:eat-nod 1.2s ease-in-out infinite}
+}
+.card .swatches{gap:9px;padding:3px 0}
+.card .swatches button{width:27px;height:27px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #b6bbd6;padding:0}
+.card .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px #6874aa}
+.card .swatches button[aria-pressed=true]:after{content:"✓";font-size:15px;color:#485477}
+#boxMode:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px 5px 10px;margin-top:9px;background:#ffffffad;border-radius:16px;color:#676e9b;font-size:12px}
+#boxMode button{border:2px solid #da9bbb;border-radius:20px;padding:8px 11px;color:#754771;font-weight:800;font-size:13px;background:linear-gradient(#fff1f7,#ffd2e6);box-shadow:0 2px #cfa6c5}

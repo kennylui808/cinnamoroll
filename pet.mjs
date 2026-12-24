@@ -1,7 +1,7 @@
 export const ITEMS={
  milk:{name:'牛奶',icon:'🥛',cost:2,type:'food',food:10,joy:3},bread:{name:'小麵包',icon:'🍞',cost:3,type:'food',food:18,joy:4},roll:{name:'玉桂卷',icon:'🌀',cost:4,type:'food',food:26,joy:8,sweet:true},cake:{name:'士多啤梨蛋糕',icon:'🍰',cost:6,type:'food',food:35,joy:12,sweet:true},medicine:{name:'健康藥水',icon:'🧪',cost:3,type:'food',food:0,joy:0,medicine:true},gift:{name:'禮物盒',icon:'🎁',cost:5,type:'gift',joy:24},
  bow:{name:'粉紅蝴蝶結',icon:'🎀',cost:6,type:'wear',slot:'head'},hat:{name:'雲朵小帽',icon:'🧢',cost:8,type:'wear',slot:'head'},dress:{name:'雲朵裙',icon:'👗',cost:10,type:'wear',slot:'body'},necklace:{name:'珍珠頸鏈',icon:'📿',cost:30,type:'wear',slot:'neck'},
- carpet:{name:'櫻花地氈',icon:'🌸',cost:9,type:'room',slot:'rug'},window:{name:'夢幻窗簾',icon:'🪟',cost:9,type:'room',slot:'window'},lamp:{name:'月亮小燈',icon:'🌙',cost:8,type:'room',slot:'lamp'},toy:{name:'小熊公仔',icon:'🧸',cost:6,type:'room',slot:'toy'},pinkbath:{name:'粉紅浴缸',icon:'🛁',cost:12,type:'room',slot:'bath'},pinkbed:{name:'粉紅雲朵床',icon:'🛏️',cost:12,type:'room',slot:'bed'},pinkroom:{name:'粉紅甜品屋',icon:'🩷',cost:15,type:'room',slot:'theme'},nightroom:{name:'紫色夢幻房',icon:'🌙',cost:20,type:'room',slot:'theme'}
+ carpet:{name:'花花地氈',icon:'🌸',cost:9,type:'room',slot:'rug'},window:{name:'夢幻窗簾',icon:'🪟',cost:9,type:'room',slot:'window'},toy:{name:'小熊公仔',icon:'🧸',cost:6,type:'room',slot:'toy'},pinkbath:{name:'泡泡浴缸',icon:'🛁',cost:12,type:'room',slot:'bath'},pinkbed:{name:'雲朵床',icon:'🛏️',cost:12,type:'room',slot:'bed'},pinkroom:{name:'粉紅甜品屋',icon:'🩷',cost:15,type:'room',slot:'theme'},nightroom:{name:'紫色夢幻房',icon:'🌙',cost:20,type:'room',slot:'theme'}
 };
 for(const [id,name,icon,cost,slot] of [
 ['tee','蝴蝶結裙','👕',6,'body'],['overalls','小花裙','🩳',9,'body'],['apron','甜品圍裙','👗',8,'body'],['sailor','小水手服','⚓',12,'body'],['hoodie','士多啤梨裙','🧥',10,'body'],['vest','星星裙','🦺',7,'body'],['cardigan','蕾絲小披肩','🧥',11,'body'],['party','小派對裙','👗',14,'body'],['pajamas','毛毛雲朵披肩','🌙',8,'body'],
@@ -84,6 +84,13 @@ export function visitSeats(p,count=1){
  const candidates=[{x:limit(t.x-20,16,84),y:limit(y+3,48,90)},{x:limit(t.x+20,16,84),y:limit(y+3,48,90)},{x:limit(t.x,16,84),y:limit(t.y-12,45,78)},{x:limit(t.x,16,84),y:limit(t.y+14,48,90)}];
  const distance=(a,b)=>Math.abs(a.x-b.x)+1.25*Math.abs(a.y-b.y);
  let best=null;for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){const a=candidates[i],b=candidates[j];const distances=[distance(pet,a),distance(pet,b),distance(a,b)];const score=Math.min(...distances)*10+distances.reduce((x,y)=>x+y,0);if(!best||score>best.score)best={score,seats:[a,b]}}
+ // Offset the near chair toward the wall to reveal the table between the twins.
+ for(const seat of best.seats){
+  if(seat.y>t.y+5 && Math.abs(seat.x-t.x)<3){
+   seat.x=limit(t.x+(petRight?-9:9),14,86);
+   seat.y=limit(t.y+15,48,90);
+  }
+ }
  return {pet,guests:best.seats,table:{...t}};
 }
 // Visit only when there are free, reachable floor seats and a safe doorway.
@@ -185,12 +192,17 @@ export function necklaceFrame(id='necklace'){
  // pendant hangs on upper chest, not the paws.
  return id==='necklace'?{x:91,y:83,width:58,height:31}:{x:90,y:83,width:60,height:32};
 }
+export function floorNecklaceFrame(id='necklace'){return id==='necklace'?{x:100,y:141,width:77,height:47}:{x:100,y:141,width:77,height:47}}
 export const profileStorageKey=(testMode=false)=>testMode?'cinnamoroll-room-qa-v1':'cinnamoroll-room-v1';
-export function newTestPet(now=Date.now()){
- const p=newPet(now);p.stars=500;
- for(const [id,item] of Object.entries(ITEMS)){if(['food','gift'].includes(item.type))p.inventory[id]=10;else p.owned.push(id)}
+export function refillTestBox(p){
+ p.stars=Math.max(p.stars,500);
+ for(const [id,item] of Object.entries(ITEMS)){
+  if(['food','gift'].includes(item.type))p.inventory[id]=Math.max(10,p.inventory[id]||0);
+  else if(!p.owned.includes(id))p.owned.push(id);
+ }
  return p;
 }
+export function newTestPet(now=Date.now()){return refillTestBox(newPet(now))}
 
 // Traverse five room units in 300ms, carrying remaining time around corners.
 export function travel(from,points,ms){
@@ -203,3 +215,6 @@ export function travel(from,points,ms){
  return from;
 }
 
+export function visitDoor(seat,index) {
+ return {x:seat.x<50 ? 16+index*25 : 84-index*25,y:90};
+}
